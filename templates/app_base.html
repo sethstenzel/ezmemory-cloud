@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block body %}
-<div class="app-shell">
-  <aside class="sidebar" x-data="{ newDoc: false, newFolder: false, selectedFolder: '{% if document.folder_id %}{{ document.folder_id }}{% endif %}' }">
+<div class="app-shell" x-data="{ sidebarOpen: false }">
+  <header class="mobile-topbar">
+    <button class="icon-btn menu-btn" aria-label="Toggle menu" @click="sidebarOpen = !sidebarOpen" x-text="sidebarOpen ? '✕' : '☰'"></button>
+    <a class="mobile-brand" href="{% url 'home' %}">🧠 ezmemory.cloud</a>
+  </header>
+  <aside class="sidebar" :class="sidebarOpen && 'sidebar-open'" x-data="{ newDoc: false, newFolder: false, selectedFolder: '{% if document.folder_id %}{{ document.folder_id }}{% endif %}' }">
     <div class="sidebar-brand"><a href="{% url 'home' %}">🧠 ezmemory.cloud</a></div>
 
     <nav class="sidebar-nav">
@@ -17,7 +21,7 @@
         <span class="heading-clear" title="Click to target the top level" @click="selectedFolder = ''">Documents</span>
         <span class="sidebar-actions">
           <button class="icon-btn" title="New document (created in the selected topic)" @click="newDoc = !newDoc">+</button>
-          <button class="icon-btn" title="New topic (created in the selected topic)" @click="newFolder = !newFolder">🗀</button>
+          <button class="icon-btn" title="New topic (created in the selected topic)" @click="newFolder = !newFolder">📚</button>
         </span>
       </div>
 
@@ -46,10 +50,8 @@
     </div>
 
     <div class="sidebar-footer">
-      {% if user.profile and not user.profile.is_subscribed and not user.is_staff %}
-        <a class="trial-chip" href="{% url 'subscribe' %}">
-          {% if user.profile.on_trial %}⏳ Trial: {{ user.profile.trial_days_left }} day{{ user.profile.trial_days_left|pluralize }} left{% else %}⚠️ Trial ended — subscribe{% endif %}
-        </a>
+      {% if user.profile.is_admin %}
+        <a href="{% url 'manage_users' %}">🛡️ Admin</a>
       {% endif %}
       <a href="{% url 'user_settings' %}">⚙️ Settings</a>
       <a href="{% url 'tutorials_index' %}">🎓 Tutorials</a>

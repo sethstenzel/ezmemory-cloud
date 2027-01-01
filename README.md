@@ -1,14 +1,29 @@
 # ezmemory 🧠 — hosted at [ezmemory.cloud](https://ezmemory.cloud)
 
-A note-taking and spaced-repetition study service. Subscribers take outline-style notes,
+A note-taking and spaced-repetition study service. Users take outline-style notes,
 turn any bullet into a flashcard with inline syntax, and practice with a
-spaced-repetition queue. **30-day free trial, then $1/month.**
+spaced-repetition queue. **Currently free for everyone** — paid plans (monthly,
+yearly, lifetime) come later.
 
 Built with **Django** (backend), **htmx** + **Alpine.js** (frontend, vendored locally —
 no CDN dependencies), and SQLite for storage. Push notifications are built in via
 Web Push/VAPID — no third-party notification service.
 
 See [app_features.md](app_features.md) for the full feature requirements list.
+
+## Quick start (Windows)
+
+`run.ps1` wraps the whole local loop — dependency sync, migrations, and the dev server:
+
+```powershell
+.\run.ps1                 # sync, migrate, serve on http://localhost:8888
+.\run.ps1 sandbox -Open   # same, against a throwaway copy of db.sqlite3
+.\run.ps1 test            # run the test suite
+.\run.ps1 help            # every command and option
+```
+
+`sandbox` is the safe mode for experiments: it copies `db.sqlite3` into
+`.sandbox/` and points `EZMEMORY_DB_PATH` there, so nothing you do touches real data.
 
 ## Quick start (uv)
 
@@ -25,7 +40,7 @@ Then open http://localhost:8888 and sign in with the seeded account:
 - **Username:** `sethcstenzel`
 - **Password:** printed once by `seed`, or set your own in `EZMEMORY_ADMIN_PASSWORD` before running it
 
-Subscribers create their own accounts at `/signup/`.
+Users create their own accounts at `/signup/` (username + email + password).
 
 <details>
 <summary>Without uv (plain pip)</summary>
@@ -59,14 +74,27 @@ python -m venv .venv
 - `[[Document]]` → reference (auto-creates the document) · `#tag` → clickable tag
 - `**bold**`, `*italic*`, `` `code` ``
 
-## Trial & subscriptions
+## Accounts, subscriptions & administration
 
-Every new account starts a **30-day free trial** (no card required). When the trial ends,
-the account is redirected to `/subscribe/` — all data is kept, and access resumes the
-moment the subscription is activated. Until online checkout is integrated, activate
-subscribers in the Django admin (Profiles → select → "Mark selected profiles as
-subscribed"). Staff accounts are never gated. Trial state shows in the sidebar
-(days-left chip) and on the Settings page.
+The service is **currently free** — every account gets the full product. Each account
+carries a subscription type (**monthly**, **yearly**, or **lifetime**; new signups
+default to monthly) that determines how it will be billed once payment integration
+lands. Lifetime means full product access, never billed. The seeded `sethcstenzel`
+account is lifetime + admin.
+
+Accounts have a **role** (`user` or `admin`; superusers always count as admins).
+Admins get a **🛡️ Admin** link in the sidebar to the in-app portal at `/manage/`,
+where they can:
+
+- search and edit accounts (email, subscription/billing plan, role),
+- **ban / unban** users — a ban signs the user out, blocks sign-in
+  (`is_active=False`), and bans their email from registering again,
+- manage the banned-email list directly,
+- **force a password change** — the user is routed to the password form on their
+  next request and can't use the app until they set a new password.
+
+Signup requires a unique, non-banned email. Users can change their own password
+under Settings → Password.
 
 ## Push notifications (phones & desktops)
 
@@ -118,8 +146,9 @@ Quota violations surface to users as inline error messages, not silent failures.
 - Set `EZMEMORY_DB_PATH` to point the app (and any test scripts) at a throwaway
   copy of the database instead of the real one.
 
-**Deployment (ezmemory.cloud).** Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`,
-`DJANGO_ALLOWED_HOSTS=ezmemory.cloud`, and (if needed)
+**Deployment (ezmemory.cloud).** Runs on a Linux VPS with nginx,
+gunicorn and systemd. Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`,
+`DJANGO_ALLOWED_HOSTS=ezmemory.cloud`, and
 `DJANGO_CSRF_TRUSTED_ORIGINS=https://ezmemory.cloud` in the environment. Run behind a
 reverse proxy with TLS (required for Web Push); add proxy-level rate limiting for
 defense in depth. All data lives in `db.sqlite3`, plus `vapid_private_key.pem` — back

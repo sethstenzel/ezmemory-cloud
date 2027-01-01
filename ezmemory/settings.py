@@ -57,8 +57,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "accounts.middleware.TrialAccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "accounts.middleware.AccountAccessMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -92,6 +92,12 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.environ.get("EZMEMORY_DB_PATH", BASE_DIR / "db.sqlite3"),
+        "OPTIONS": {
+            # WAL lets gunicorn workers read while one writes; the busy timeout
+            # rides out brief write locks instead of raising "database is locked".
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;",
+            "transaction_mode": "IMMEDIATE",
+        },
     }
 }
 
@@ -180,7 +186,7 @@ EZMEMORY_MAX_DOC_TITLE_CHARS = 200
 EZMEMORY_SIGNUPS_PER_IP_PER_HOUR = 5
 
 # Bump on any CSS/JS change so browsers can't serve stale cached assets.
-EZMEMORY_ASSET_VERSION = "8"
+EZMEMORY_ASSET_VERSION = "9"
 
 # Push notifications (Web Push / VAPID). Keys are auto-generated on first use
 # into BASE_DIR/vapid_private_key.pem (gitignored).
@@ -191,3 +197,10 @@ EZMEMORY_MAX_PUSH_DEVICES_PER_USER = 10
 CSRF_TRUSTED_ORIGINS = os.environ.get(
     "DJANGO_CSRF_TRUSTED_ORIGINS", "https://ezmemory.cloud"
 ).split(",")
+
+# Production hardening (active when DJANGO_DEBUG=0). The app sits behind nginx,
+# which terminates TLS and sets X-Forwarded-Proto.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True

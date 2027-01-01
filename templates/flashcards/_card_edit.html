@@ -1,0 +1,25 @@
+<div class="queue-stats modal-stats">
+  {% if topic %}<span class="pill">📚 {{ topic.name }}</span>{% endif %}
+  <span title="Cards due in this session"><strong>{{ stats.due_count }}</strong> due</span>
+  <span title="New cards in the due pile"><strong>{{ stats.new_count }}</strong> new</span>
+  <span class="modal-stats-right">
+    <span title="Reviews completed today"><strong>{{ stats.reviewed_today }}</strong> done today</span>
+  </span>
+</div>
+
+<div class="review-card card-edit">
+  <div class="card-kind">✏️ Editing the note behind this card — question and answer live in the same bullet</div>
+  <form hx-post="{% url 'card_edit' card.pk %}{% if topic %}?topic={{ topic.pk }}{% endif %}"
+        hx-target="#review-area" hx-swap="innerHTML">
+    <textarea name="text" rows="4" class="card-edit-text" autofocus>{{ card.node.text }}</textarea>
+    <p class="muted card-edit-hint">
+      <code>Question :: Answer</code> · <code>A ;; B</code> (both directions) · <code>&#123;&#123;hidden&#125;&#125;</code> (cloze)
+    </p>
+    <div class="card-edit-actions">
+      <button type="submit" class="btn-primary">Save</button>
+      <button type="button" class="btn-secondary"
+              hx-get="{% url 'queue_next' %}{% if topic %}?topic={{ topic.pk }}{% endif %}"
+              hx-target="#review-area" hx-swap="innerHTML">Cancel</button>
+    </div>
+  </form>
+</div>

@@ -237,7 +237,19 @@ a.ref { border-bottom: 1px dashed var(--accent); }
 }
 .modal-close { position: absolute; top: .8rem; right: .8rem; font-size: 1.05rem; color: var(--muted); }
 .modal .review-card { border: none; box-shadow: none; padding: .4rem 0 0; }
-.modal-stats { margin-bottom: .6rem; }
+.modal-stats { margin-bottom: .6rem; align-items: center; }
+.modal-stats-right {
+  margin-left: auto; margin-right: 1.4rem;
+  display: flex; align-items: center; gap: .6rem;
+}
+.edit-card-btn { font-size: .95rem; }
+.card-edit-text {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px;
+  padding: .6rem .7rem; resize: vertical; min-height: 6rem;
+}
+.card-edit-text:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.card-edit-hint { font-size: .8rem; margin: .5rem 0 0; }
+.card-edit-actions { display: flex; gap: .6rem; margin-top: 1rem; }
 
 .all-done { text-align: center; padding: 3rem 1rem; }
 .all-done-emoji { font-size: 3rem; }
@@ -324,14 +336,7 @@ a.ref { border-bottom: 1px dashed var(--accent); }
 .article-list p { margin: .1rem 0 0; font-size: .85rem; }
 .article-pager { display: flex; justify-content: space-between; margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 
-/* ---------- trial, subscribe & settings ---------- */
-.trial-chip {
-  display: block; font-size: .8rem;
-  background: rgba(154, 164, 255, .15); color: #b7bfff !important;
-  border-radius: 999px; padding: .25rem .7rem !important; margin-bottom: .4rem;
-  text-align: center;
-}
-.trial-chip:hover { background: rgba(154, 164, 255, .25); }
+/* ---------- plans, admin & settings ---------- */
 .subscribe-card { max-width: 430px; text-align: center; }
 .price-box { border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem; margin: 1.2rem 0; }
 .price { font-size: 2.4rem; font-weight: 800; }
@@ -351,6 +356,32 @@ a.ref { border-bottom: 1px dashed var(--accent); }
 }
 .btn-secondary:hover { background: var(--line); }
 .toggle-label { display: flex; align-items: center; gap: .5rem; }
+.admin-page { max-width: 760px; }
+.admin-page .settings-card label { display: block; margin: .8rem 0 .3rem; font-weight: 600; font-size: .9rem; }
+.admin-page .settings-card input, .admin-page .settings-card select {
+  display: block; width: 100%; max-width: 24rem; margin-top: .25rem;
+  padding: .45rem .6rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-soft); color: var(--ink);
+}
+.admin-page .btn-primary, .admin-page .btn-danger { margin-top: .8rem; }
+.admin-search { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 1.4rem; }
+.admin-search input {
+  flex: 1; min-width: 12rem; padding: .45rem .6rem;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-soft); color: var(--ink);
+}
+.badge {
+  display: inline-block; font-size: .72rem; font-weight: 600;
+  border-radius: 999px; padding: .12rem .55rem; vertical-align: middle;
+}
+.badge-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.badge-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.badge-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.btn-danger {
+  background: #b91c1c; color: #fff; border: none;
+  border-radius: var(--radius); padding: .5rem 1.1rem;
+}
+.btn-danger:hover { background: #991b1b; }
 .landing-price { color: #8b93a7; font-size: .88rem; margin-top: 1.6rem; }
 
 /* ---------- flash messages & toasts ---------- */
@@ -459,10 +490,50 @@ a.ref { border-bottom: 1px dashed var(--accent); }
   .landing-pitch { padding: 2.2rem 1.4rem 3rem; margin-top: 1.5rem; justify-content: center; }
 }
 
+/* ---------- mobile ---------- */
+.mobile-topbar { display: none; }
+
 @media (max-width: 760px) {
   .app-shell { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; position: static; }
+
+  /* Collapsible sidebar behind a hamburger topbar */
+  .mobile-topbar {
+    display: flex; align-items: center; gap: .6rem;
+    position: sticky; top: 0; z-index: 150;
+    background: var(--sidebar-bg); color: var(--sidebar-ink);
+    padding: .55rem .9rem;
+  }
+  .mobile-topbar .menu-btn { color: #fff; font-size: 1.25rem; padding: .1rem .5rem; }
+  .mobile-brand { color: #fff; font-weight: 700; }
+  .mobile-brand:hover { text-decoration: none; }
+  .sidebar { display: none; width: 100%; height: auto; position: static; }
+  .sidebar.sidebar-open { display: flex; }
+  .sidebar-section { flex: none; }
+
   .main-pane { padding: 1.2rem; }
   .featured-post { flex-direction: column; }
   .featured-body { padding: 0 1.3rem 1.3rem; }
+
+  /* Practice modal goes full screen */
+  .modal-overlay { padding: 0; align-items: stretch; }
+  .modal {
+    max-width: none; max-height: none; width: 100%;
+    height: 100vh; height: 100dvh;
+    border-radius: 0; padding: 1.1rem;
+  }
+  .modal-stats { flex-wrap: wrap; gap: .6rem .9rem; padding-right: 2rem; }
+  .modal-stats-right { margin-right: 0; }
+  .ratings { flex-wrap: wrap; }
+  .rate { padding: .8rem 0; min-width: 44%; }
+
+  /* Comfortable touch targets & no horizontal overflow */
+  .queue-stats { flex-wrap: wrap; gap: .6rem 1rem; }
+  .reveal-btn { padding: .9rem; }
+  .card-table { display: block; overflow-x: auto; }
+  .topnav { padding: .8rem 1rem; flex-wrap: wrap; gap: .4rem .8rem; }
+  .topnav nav { flex-wrap: wrap; gap: .8rem; }
+  .public-main { padding: 1.4rem 1rem 3rem; }
+  .auth-card { margin: 1.2rem auto; padding: 1.4rem; }
+  .settings-card { padding: 1rem 1.1rem; }
+  .admin-search input { min-width: 0; }
 }

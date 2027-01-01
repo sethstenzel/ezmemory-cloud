@@ -1,0 +1,76 @@
+{% extends "app_base.html" %}
+{% block title %}Admin · {{ account.username }} — ezmemory.cloud{% endblock %}
+{% block content %}
+<div class="page admin-page">
+  <p class="muted"><a href="{% url 'manage_users' %}">← All users</a></p>
+  <h1>
+    {{ account.username }}
+    {% if account_profile.is_banned %}<span class="badge badge-danger">Banned</span>{% endif %}
+    {% if account_profile.is_admin %}<span class="badge badge-ok">Admin</span>{% endif %}
+  </h1>
+  <p class="muted">Joined {{ account.date_joined|date:"F j, Y" }} · Last login {{ account.last_login|date:"F j, Y"|default:"never" }}</p>
+
+  <section class="settings-card">
+    <h2>Account &amp; billing</h2>
+    <form method="post" action="{% url 'manage_user_update' account.pk %}">
+      {% csrf_token %}
+      <label>Email
+        <input type="email" name="email" value="{{ account.email }}">
+      </label>
+      <label>Subscription plan
+        <select name="subscription_type">
+          {% for value, label in subscription_choices %}
+            <option value="{{ value }}" {% if account_profile.subscription_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Role
+        <select name="role">
+          {% for value, label in role_choices %}
+            <option value="{{ value }}" {% if account_profile.role == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <p class="muted">The service is currently free for everyone — the plan controls what the account will be billed once payments launch. Lifetime means full product access, never billed.</p>
+      <button type="submit" class="btn-primary">Save changes</button>
+    </form>
+  </section>
+
+  <section class="settings-card">
+    <h2>Password</h2>
+    {% if account_profile.must_change_password %}
+      <p>⚠️ This user must set a new password on their next visit.</p>
+      <form method="post" action="{% url 'manage_user_force_password' account.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="enabled" value="0">
+        <button type="submit" class="btn-secondary">Cancel required password change</button>
+      </form>
+    {% else %}
+      <p class="muted">Force this user to choose a new password the next time they use the app.</p>
+      <form method="post" action="{% url 'manage_user_force_password' account.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="enabled" value="1">
+        <button type="submit" class="btn-secondary">Require password change</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="settings-card">
+    <h2>Ban</h2>
+    {% if account_profile.is_banned %}
+      <p>Banned {{ account_profile.banned_at|date:"F j, Y" }}. The account can't sign in and its email can't register.</p>
+      <form method="post" action="{% url 'manage_user_unban' account.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-secondary">Unban account</button>
+      </form>
+    {% else %}
+      <p class="muted">Banning signs the user out, blocks sign-in, and blocks their email from registering again. Their data is kept.</p>
+      <form method="post" action="{% url 'manage_user_ban' account.pk %}"
+            onsubmit="return confirm('Ban {{ account.username }}? They will be signed out and unable to sign in.');">
+        {% csrf_token %}
+        <button type="submit" class="btn-danger">Ban account</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

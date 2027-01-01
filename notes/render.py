@@ -8,7 +8,8 @@ from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
 REF_RE = re.compile(r"\[\[([^\[\]]+)\]\]")
-TAG_RE = re.compile(r"(?<![\w#])#([\w-]+)")
+# The & in the lookbehind keeps escaped entities (&#x27; etc.) from reading as #tags.
+TAG_RE = re.compile(r"(?<![\w#&])#([\w-]+)")
 BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 ITALIC_RE = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
 CODE_RE = re.compile(r"`([^`]+)`")

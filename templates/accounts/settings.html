@@ -6,15 +6,14 @@
 
   <section class="settings-card">
     <h2>Subscription</h2>
-    {% if profile.is_subscribed %}
-      <p>Your subscription is <strong>active</strong>. Thanks for being a member!</p>
-    {% elif profile.on_trial %}
-      <p>You're on a free trial — <strong>{{ profile.trial_days_left }} day{{ profile.trial_days_left|pluralize }} left</strong>.</p>
-      <p><a class="btn-primary" href="{% url 'subscribe' %}">Subscribe — $1/month</a></p>
-    {% else %}
-      <p>Your free trial has ended.</p>
-      <p><a class="btn-primary" href="{% url 'subscribe' %}">Subscribe — $1/month</a></p>
-    {% endif %}
+    <p>Your plan: <strong>{{ profile.get_subscription_type_display }}</strong>{% if profile.subscription_type == "lifetime" %} — full product access, forever{% endif %}.</p>
+    <p class="muted">ezmemory is currently free for everyone. When paid plans launch, your plan determines how you'll be billed — we'll let you know well in advance.</p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Password</h2>
+    <p class="muted">Choose a new password for your account.</p>
+    <p><a class="btn-secondary" href="{% url 'password_change' %}">Change password</a></p>
   </section>
 
   <section class="settings-card" x-data="pushSettings()" x-init="refresh()">

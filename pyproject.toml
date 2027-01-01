@@ -11,6 +11,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+deploy = [
+    "gunicorn>=23",
+]
 dev = [
     "playwright>=1.61.0",
 ]

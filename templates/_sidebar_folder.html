@@ -3,7 +3,7 @@
     <button class="folder-toggle" draggable="true" data-folder-id="{{ folder.pk }}"
             :class="selectedFolder === '{{ folder.pk }}' ? 'folder-selected' : ''"
             @click="open = !open; selectedFolder = selectedFolder === '{{ folder.pk }}' ? '' : '{{ folder.pk }}'">
-      <span x-text="open ? '▾' : '▸'"></span> 📁 {{ folder.name }}
+      <span x-text="open ? '▾' : '▸'"></span> 📚 {{ folder.name }}
     </button>
     <form method="post" action="{% url 'folder_delete' folder.pk %}" class="folder-delete-form"
           onsubmit="return confirm('Delete topic “{{ folder.name }}”? Documents and subtopics inside move up a level.')">

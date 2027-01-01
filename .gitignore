@@ -225,3 +225,6 @@ vapid_private_key.pem
 
 # Database backups
 backups/
+
+# Local sandbox database (created by run.ps1 sandbox)
+.sandbox/

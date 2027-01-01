@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}
+{% block title %}Admin · Banned emails — ezmemory.cloud{% endblock %}
+{% block content %}
+<div class="page admin-page">
+  <p class="muted"><a href="{% url 'manage_users' %}">← All users</a></p>
+  <h1>🚫 Banned emails</h1>
+  <p class="muted">These addresses can't be used to create an account.</p>
+
+  <form method="post" action="{% url 'manage_banned_email_add' %}" class="admin-search">
+    {% csrf_token %}
+    <input type="email" name="email" placeholder="email@example.com" required>
+    <input type="text" name="reason" placeholder="Reason (optional)">
+    <button type="submit" class="btn-secondary">Ban email</button>
+  </form>
+
+  <table class="card-table">
+    <thead>
+      <tr><th>Email</th><th>Reason</th><th>Added</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for entry in banned %}
+      <tr>
+        <td>{{ entry.email }}</td>
+        <td>{{ entry.reason|default:"—" }}</td>
+        <td>{{ entry.created_at|date:"Y-m-d" }}</td>
+        <td>
+          <form method="post" action="{% url 'manage_banned_email_remove' entry.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="link-btn">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="muted">No banned emails.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

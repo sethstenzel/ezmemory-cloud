@@ -1,0 +1,44 @@
+{% extends "app_base.html" %}
+{% block title %}Admin · Users — ezmemory.cloud{% endblock %}
+{% block content %}
+<div class="page admin-page">
+  <h1>🛡️ User administration</h1>
+  <p class="muted"><a href="{% url 'manage_banned_emails' %}">Manage banned emails →</a></p>
+
+  <form method="get" class="admin-search">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search username or email…" autocomplete="off">
+    <button type="submit" class="btn-secondary">Search</button>
+  </form>
+
+  <table class="card-table">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Plan</th>
+        <th>Status</th>
+        <th>Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for account in users %}
+      <tr>
+        <td><a href="{% url 'manage_user_detail' account.pk %}">{{ account.username }}</a></td>
+        <td>{{ account.email|default:"—" }}</td>
+        <td>{{ account.profile.get_role_display|default:"User" }}</td>
+        <td>{{ account.profile.get_subscription_type_display|default:"Monthly" }}</td>
+        <td>
+          {% if account.profile.is_banned %}<span class="badge badge-danger">Banned</span>
+          {% elif account.profile.must_change_password %}<span class="badge badge-warn">Password reset pending</span>
+          {% else %}<span class="badge badge-ok">Active</span>{% endif %}
+        </td>
+        <td>{{ account.date_joined|date:"Y-m-d" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="muted">No accounts match “{{ query }}”.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

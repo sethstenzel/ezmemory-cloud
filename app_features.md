@@ -4,12 +4,14 @@ A subscription note-taking and spaced-repetition study service, hosted at
 ezmemory.cloud. All features run on a single server against a SQLite database —
 no external services, no AI.
 
-## 1. Accounts, Trial & Authentication
-- [x] Create new user accounts (username + password sign-up)
-- [x] 30-day free trial for every new account; $1/month subscription after
-- [x] Expired trials are locked out (data preserved) and routed to the subscribe page;
-      admins activate subscriptions from the Django admin
-- [x] Trial status visible in the sidebar and on the Settings page
+## 1. Accounts, Subscriptions & Authentication
+- [x] Create new user accounts (username + email + password sign-up); free full access
+- [x] Every account has a subscription type — monthly, yearly, or lifetime — used for
+      billing once payment integration lands (no integrations yet)
+- [x] Admin role: in-app portal (`/manage/`) to edit accounts and billing plans,
+      ban users (and their emails), and force password changes
+- [x] Banned-email list blocks signups; banning an account bans its email
+- [x] Users can change their password from Settings
 - [x] Sign in / sign out; landing page doubles as the product pitch
 - [x] Passwords hashed with Argon2id; Django password validators enforced at signup
 - [x] All personal content (notes, flashcards, review history) is scoped per user

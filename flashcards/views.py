@@ -5,10 +5,12 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from notes import limits
 from notes.models import Folder
 from notes.views import sidebar_context
 
 from .models import Card, ReviewLog
+from .sync import sync_node_cards
 
 
 def descendant_topic_ids(topic):
@@ -126,6 +128,34 @@ def queue_answer(request, pk):
             "stats": queue_stats(request.user, topic),
             "topic": topic,
         },
+    )
+
+
+@login_required
+def card_edit(request, pk):
+    """Quick-edit a card's source bullet from inside the practice modal."""
+    card = get_object_or_404(Card, pk=pk, user=request.user)
+    topic = get_topic(request)
+    if request.method == "POST":
+        node = card.node
+        text = limits.clamp_node_text(request.POST.get("text", ""))
+        if text != node.text:
+            node.text = text
+            node.save(update_fields=["text", "updated_at"])
+            sync_node_cards(node)
+            node.document.save(update_fields=["updated_at"])
+        # The edit may have rewritten or removed this card; show it again if it
+        # survived, otherwise fall back to the next due card.
+        card = Card.objects.filter(pk=pk, user=request.user).first() or next_due_card(request.user, topic)
+        return render(
+            request,
+            "flashcards/_card.html",
+            {"card": card, "stats": queue_stats(request.user, topic), "topic": topic},
+        )
+    return render(
+        request,
+        "flashcards/_card_edit.html",
+        {"card": card, "stats": queue_stats(request.user, topic), "topic": topic},
     )
 
 

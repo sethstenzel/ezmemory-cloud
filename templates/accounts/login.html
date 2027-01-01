@@ -6,7 +6,7 @@
   <nav>
     <a href="{% url 'blog_index' %}">Blog</a>
     <a href="{% url 'tutorials_index' %}">Tutorials</a>
-    <a href="{% url 'signup' %}">Start free trial</a>
+    <a href="{% url 'signup' %}">Sign up free</a>
   </nav>
 </header>
 
@@ -45,7 +45,7 @@
       <li><strong>Stay focused.</strong> Text-first and distraction-free — no feeds, no clutter, just your notes and today's queue.</li>
       <li><strong>Never miss a review.</strong> Push reminders on your phone and desktop when cards come due.</li>
     </ul>
-    <p class="landing-price">Free for 30 days · $1/month after · cancel anytime</p>
+    <p class="landing-price">Free to use — every account gets the full product</p>
     </div>
   </section>
 
@@ -53,6 +53,7 @@
     <div class="auth-card landing-auth-card">
       <h2>Sign in</h2>
       <p class="muted">Pick up where you left off.</p>
+      {% for message in messages %}<p class="form-error">{{ message }}</p>{% endfor %}
       {% if form.errors %}<p class="form-error">Your username and password didn't match. Please try again.</p>{% endif %}
       <form method="post">
         {% csrf_token %}
@@ -61,7 +62,7 @@
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="btn-primary">Sign in</button>
       </form>
-      <p class="muted auth-alt">New here? <a href="{% url 'signup' %}">Start your free 30-day trial</a> — then just $1/month.</p>
+      <p class="muted auth-alt">New here? <a href="{% url 'signup' %}">Create your free account</a>.</p>
     </div>
   </section>
 </div>

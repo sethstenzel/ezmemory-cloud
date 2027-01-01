@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
+from accounts import admin_views as manage_views
 from accounts import views as accounts_views
 from content import views as content_views
 from flashcards import views as flashcards_views
@@ -15,7 +16,19 @@ urlpatterns = [
     path("signup/", accounts_views.signup, name="signup"),
     path("subscribe/", accounts_views.subscribe, name="subscribe"),
     path("settings/", accounts_views.user_settings, name="user_settings"),
+    path("settings/password/", accounts_views.UserPasswordChangeView.as_view(), name="password_change"),
     path("settings/reminders/", accounts_views.toggle_reminders, name="toggle_reminders"),
+
+    # In-app administration portal (admin role)
+    path("manage/", manage_views.user_list, name="manage_users"),
+    path("manage/users/<int:pk>/", manage_views.user_detail, name="manage_user_detail"),
+    path("manage/users/<int:pk>/update/", manage_views.user_update, name="manage_user_update"),
+    path("manage/users/<int:pk>/ban/", manage_views.user_ban, name="manage_user_ban"),
+    path("manage/users/<int:pk>/unban/", manage_views.user_unban, name="manage_user_unban"),
+    path("manage/users/<int:pk>/force-password/", manage_views.user_force_password, name="manage_user_force_password"),
+    path("manage/banned-emails/", manage_views.banned_emails, name="manage_banned_emails"),
+    path("manage/banned-emails/add/", manage_views.banned_email_add, name="manage_banned_email_add"),
+    path("manage/banned-emails/<int:pk>/remove/", manage_views.banned_email_remove, name="manage_banned_email_remove"),
 
     # Push notifications & PWA
     path("push/key/", push_views.vapid_public_key, name="push_key"),
@@ -63,6 +76,7 @@ urlpatterns = [
     path("practice/", flashcards_views.queue, name="queue"),
     path("practice/next/", flashcards_views.queue_next, name="queue_next"),
     path("practice/answer/<int:pk>/", flashcards_views.queue_answer, name="queue_answer"),
+    path("practice/edit/<int:pk>/", flashcards_views.card_edit, name="card_edit"),
     path("cards/", flashcards_views.card_list, name="card_list"),
 
     # Blog & tutorials

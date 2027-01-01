@@ -1,9 +1,16 @@
 {% load notes_extras %}
 <div class="queue-stats modal-stats">
-  {% if topic %}<span class="pill">📁 {{ topic.name }}</span>{% endif %}
+  {% if topic %}<span class="pill">📚 {{ topic.name }}</span>{% endif %}
   <span title="Cards due in this session"><strong>{{ stats.due_count }}</strong> due</span>
   <span title="New cards in the due pile"><strong>{{ stats.new_count }}</strong> new</span>
-  <span title="Reviews completed today"><strong>{{ stats.reviewed_today }}</strong> done today</span>
+  <span class="modal-stats-right">
+    {% if card %}
+      <button class="icon-btn edit-card-btn" title="Edit this question &amp; answer"
+              hx-get="{% url 'card_edit' card.pk %}{% if topic %}?topic={{ topic.pk }}{% endif %}"
+              hx-target="#review-area" hx-swap="innerHTML">✏️</button>
+    {% endif %}
+    <span title="Reviews completed today"><strong>{{ stats.reviewed_today }}</strong> done today</span>
+  </span>
 </div>
 
 {% if card %}
