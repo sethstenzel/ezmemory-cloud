@@ -23,7 +23,7 @@ uv run manage.py runserver           # http://localhost:8888
 Then open http://localhost:8888 and sign in with the seeded account:
 
 - **Username:** `sethcstenzel`
-- **Password:** `REMOVED`
+- **Password:** printed once by `seed`, or set your own in `EZMEMORY_ADMIN_PASSWORD` before running it
 
 Subscribers create their own accounts at `/signup/`.
 

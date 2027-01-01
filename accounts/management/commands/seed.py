@@ -4,6 +4,8 @@ Idempotent: safe to run more than once.
 """
 
 import datetime
+import os
+import secrets
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
@@ -15,7 +17,7 @@ from flashcards.sync import sync_node_cards
 from notes.models import Document, Folder, Node
 
 DEFAULT_USERNAME = "sethcstenzel"
-DEFAULT_PASSWORD = "REMOVED"
+PASSWORD_ENV = "EZMEMORY_ADMIN_PASSWORD"
 
 
 class Command(BaseCommand):
@@ -35,9 +37,15 @@ class Command(BaseCommand):
             defaults={"is_staff": True, "is_superuser": True},
         )
         if created:
-            user.set_password(DEFAULT_PASSWORD)
+            password = os.environ.get(PASSWORD_ENV)
+            generated = not password
+            if generated:
+                password = secrets.token_urlsafe(16)
+            user.set_password(password)
             user.save()
             self.stdout.write(f"Created user {DEFAULT_USERNAME}")
+            if generated:
+                self.stdout.write(f"Generated password (shown only once): {password}")
         else:
             self.stdout.write(f"User {DEFAULT_USERNAME} already exists")
         profile = profile_for(user)
